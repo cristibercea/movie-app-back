@@ -9,24 +9,21 @@ export class MovieStore {
 
     async findOne(props) {return this.store.findOne(props);}
 
-    async insert(movie) {
+    validateMovie(movie) {
         if (!movie.name) throw new Error('Movie name is required');
-        if (movie.rating<0||movie.rating>10) throw new Error('Rating should be between 0 and 10');
+        if (movie.rating < 0 || movie.rating > 10) throw new Error('Rating should be between 0 and 10');
         if (!movie.description) movie.description = '- none -';
         if (!movie.date) movie.date = new Date();
         else movie.date = new Date(movie.date);
-        return this.store.insert(movie);
+        return movie;
+    }
+
+    async insert(movie) {
+        return this.store.insert(this.validateMovie(movie));
     };
 
     async update(props, movie) {
-        if (!movie.name) throw new Error('Movie name is required');
-        if (movie.rating<0||movie.rating>10) throw new Error('Rating should be between 0 and 10');
-        if (!movie.description) movie.description = '- none -';
-        if (!movie.date) movie.date = new Date();
-        else movie.date = new Date(movie.date);
-        let count = await this.store.update(props, { $set: movie }, { upsert: false })
-        console.log('Updated count:', count);
-        return count;
+        return this.store.update(props, { $set: this.validateMovie(movie) }, { upsert: false });
     }
 
     async remove(props) {return this.store.remove(props);}
